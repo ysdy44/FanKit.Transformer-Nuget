@@ -127,6 +127,7 @@ namespace FanKit.Transformer.Input
         public Triangle Transform(Triangle triangle) => triangle * p3.mat;
         public Quadrilateral Transform(Quadrilateral quad) => quad * p3.mat;
         public Matrix2x2 Transform(Matrix2x2 matrix) => Math.Transform(matrix, p3.mat);
+        public Matrix3x2 Transform(Matrix3x2 matrix) => Math.Transform(matrix, p3.mat);
 
         public Quadrilateral TransformSize(float width, float height) => new Quadrilateral(width, height, p3.mat);
 
@@ -142,6 +143,7 @@ namespace FanKit.Transformer.Input
         public Triangle InverseTransform(Triangle triangle) => triangle * p3.inv;
         public Quadrilateral InverseTransform(Quadrilateral quad) => quad * p3.inv;
         public Matrix2x2 InverseTransform(Matrix2x2 matrix) => Math.Transform(matrix, p3.mat);
+        public Matrix3x2 InverseTransform(Matrix3x2 matrix) => Math.Transform(matrix, p3.mat);
 
         public Quadrilateral InverseTransformSize(float width, float height) => new Quadrilateral(width, height, p3.inv);
 

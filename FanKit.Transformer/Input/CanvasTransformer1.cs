@@ -141,6 +141,7 @@ namespace FanKit.Transformer.Input
             };
         }
         public Matrix2x2 Transform(Matrix2x2 matrix) => Math.Transform(matrix, t.X, t.Y, s.X);
+        public Matrix3x2 Transform(Matrix3x2 matrix) => Math.Transform(matrix, t.X, t.Y, s.X);
 
         public Bounds TransformSize(float width, float height)
         {
@@ -251,6 +252,7 @@ namespace FanKit.Transformer.Input
             };
         }
         public Matrix2x2 InverseTransform(Matrix2x2 matrix) => Math.Transform(matrix, t.Z * s.Y, t.W * s.Y, s.Y);
+        public Matrix3x2 InverseTransform(Matrix3x2 matrix) => Math.Transform(matrix, t.Z * s.Y, t.W * s.Y, s.Y);
 
         public Bounds InverseTransformSize(float width, float height)
         {
