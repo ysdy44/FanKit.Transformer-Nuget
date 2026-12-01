@@ -16,6 +16,7 @@ namespace FanKit.Transformer
         Quadrilateral Transform(Quadrilateral quad);
         Matrix2x2 Transform(Matrix2x2 matrix);
         Matrix3x2 Transform(Matrix3x2 matrix);
+        Matrix4x4 Transform(Matrix4x4 matrix);
 
         Matrix2x2 TransformTranslation(Vector2 translate);
         Matrix2x2 TransformTranslation(float translateX, float translateY);

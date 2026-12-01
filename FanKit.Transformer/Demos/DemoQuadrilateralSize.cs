@@ -48,7 +48,7 @@ namespace FanKit.Transformer.Demos
 
         public void UpdateCanvas(ICanvasMatrix canvasMatrix)
         {
-            this.ActualDestinationMatrix = Math.Transform(this.HomographyMatrix, canvasMatrix.Matrix);
+            this.ActualDestinationMatrix = canvasMatrix.Transform(this.HomographyMatrix);
             this.ActualSourceBox = new Box0(this.Source, canvasMatrix);
 
             this.ActualDestBox = new Quadrilateral(this.DestinationWidth, this.DestinationHeight, canvasMatrix.Matrix);
