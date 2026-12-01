@@ -47,19 +47,41 @@ namespace FanKit.Transformer.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Matrix2x2 TransformTranslation(Vector2 translate, Matrix2x2 matrix)
+        {
+            return new Matrix2x2
+            {
+                // First row
+                ScaleX = matrix.ScaleX,
+                ScaleY = matrix.ScaleY,
+
+                // Second row
+                TranslateX = matrix.ScaleX * translate.X + matrix.TranslateX,
+                TranslateY = matrix.ScaleY * translate.Y + matrix.TranslateY,
+            };
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Matrix2x2 TransformTranslation(float translateX, float translateY, Matrix2x2 matrix)
+        {
+            return new Matrix2x2
+            {
+                // First row
+                ScaleX = matrix.ScaleX,
+                ScaleY = matrix.ScaleY,
+
+                // Second row
+                TranslateX = matrix.ScaleX * translateX + matrix.TranslateX,
+                TranslateY = matrix.ScaleY * translateY + matrix.TranslateY,
+            };
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2 Transform(Vector2 position, Vector2 translate, float scale)
         {
             return new Vector2(
                 position.X * scale + translate.X,
                 position.Y * scale + translate.Y);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector2 Transform(Vector2 position, float translateX, float translateY, float scale)
-        {
-            return new Vector2(
-                position.X * scale + translateX,
-                position.Y * scale + translateY);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -71,11 +93,39 @@ namespace FanKit.Transformer.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector2 Transform(Vector2 position, float translateX, float translateY, float scale)
+        {
+            return new Vector2(
+                position.X * scale + translateX,
+                position.Y * scale + translateY);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2 Transform(Vector2 position, float translateX, float translateY, Vector2 scales)
         {
             return new Vector2(
                 position.X * scales.X + translateX,
                 position.Y * scales.Y + translateY);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector2 Transform(Vector2 position, Matrix2x2 matrix)
+        {
+            return new Vector2
+            {
+                X = matrix.ScaleX * position.X + matrix.TranslateX,
+                Y = matrix.ScaleY * position.Y + matrix.TranslateY,
+            };
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector2 Transform(float xPosition, float yPosition, Matrix2x2 matrix)
+        {
+            return new Vector2
+            {
+                X = matrix.ScaleX * xPosition + matrix.TranslateX,
+                Y = matrix.ScaleY * yPosition + matrix.TranslateY,
+            };
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -87,19 +137,19 @@ namespace FanKit.Transformer.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector2 Transform(Vector2 position, float translateX, float translateY, float scale, Vector2 centerPoint)
-        {
-            return new Vector2(
-                (position.X - centerPoint.X) * scale + centerPoint.X + translateX,
-                (position.Y - centerPoint.Y) * scale + centerPoint.Y + translateY);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2 Transform(Vector2 position, Vector2 translate, Vector2 scales, Vector2 centerPoint)
         {
             return new Vector2(
                 (position.X - centerPoint.X) * scales.X + centerPoint.X + translate.X,
                 (position.Y - centerPoint.Y) * scales.Y + centerPoint.Y + translate.Y);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector2 Transform(Vector2 position, float translateX, float translateY, float scale, Vector2 centerPoint)
+        {
+            return new Vector2(
+                (position.X - centerPoint.X) * scale + centerPoint.X + translateX,
+                (position.Y - centerPoint.Y) * scale + centerPoint.Y + translateY);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -128,21 +178,6 @@ namespace FanKit.Transformer.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Matrix2x2 Transform(Matrix2x2 matrix, float translateX, float translateY, float scale)
-        {
-            return new Matrix2x2
-            {
-                // First row
-                ScaleX = matrix.ScaleX * scale,
-                ScaleY = matrix.ScaleY * scale,
-
-                // Second row
-                TranslateX = matrix.TranslateX * scale + translateX,
-                TranslateY = matrix.TranslateY * scale + translateY,
-            };
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Matrix2x2 Transform(Matrix2x2 matrix, Vector2 translate, Vector2 scales)
         {
             return new Matrix2x2
@@ -154,6 +189,21 @@ namespace FanKit.Transformer.Mathematics
                 // Second row
                 TranslateX = matrix.TranslateX * scales.X + translate.X,
                 TranslateY = matrix.TranslateY * scales.Y + translate.Y,
+            };
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Matrix2x2 Transform(Matrix2x2 matrix, float translateX, float translateY, float scale)
+        {
+            return new Matrix2x2
+            {
+                // First row
+                ScaleX = matrix.ScaleX * scale,
+                ScaleY = matrix.ScaleY * scale,
+
+                // Second row
+                TranslateX = matrix.TranslateX * scale + translateX,
+                TranslateY = matrix.TranslateY * scale + translateY,
             };
         }
 
@@ -188,7 +238,10 @@ namespace FanKit.Transformer.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Matrix2x2 Transform(Matrix2x2 matrix, Matrix2x2 transform) => matrix * transform;
+        public static Matrix2x2 Transform(Matrix2x2 matrix, Matrix2x2 transform)
+        {
+            return matrix * transform;
+        }
 
         // -------------------- 3x2_2x2 -------------------- //
 
@@ -212,25 +265,6 @@ namespace FanKit.Transformer.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Matrix3x2 Transform(Matrix3x2 matrix, float translateX, float translateY, float scale)
-        {
-            return new Matrix3x2
-            {
-                // First row
-                M11 = matrix.M11 * scale,
-                M12 = matrix.M12 * scale,
-
-                // Second row
-                M21 = matrix.M21 * scale,
-                M22 = matrix.M22 * scale,
-
-                // Third row
-                M31 = matrix.M31 * scale + translateX,
-                M32 = matrix.M32 * scale + translateY,
-            };
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Matrix3x2 Transform(Matrix3x2 matrix, Vector2 translate, Vector2 scales)
         {
             return new Matrix3x2
@@ -246,6 +280,25 @@ namespace FanKit.Transformer.Mathematics
                 // Third row
                 M31 = matrix.M31 * scales.X + translate.X,
                 M32 = matrix.M32 * scales.Y + translate.Y,
+            };
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Matrix3x2 Transform(Matrix3x2 matrix, float translateX, float translateY, float scale)
+        {
+            return new Matrix3x2
+            {
+                // First row
+                M11 = matrix.M11 * scale,
+                M12 = matrix.M12 * scale,
+
+                // Second row
+                M21 = matrix.M21 * scale,
+                M22 = matrix.M22 * scale,
+
+                // Third row
+                M31 = matrix.M31 * scale + translateX,
+                M32 = matrix.M32 * scale + translateY,
             };
         }
 
@@ -317,51 +370,22 @@ namespace FanKit.Transformer.Mathematics
                 matrix.M12 * scale + matrix.M14 * translate.Y,
                 matrix.M13,
                 matrix.M14,
-
+            
                 // Second row
                 matrix.M21 * scale + matrix.M24 * translate.X,
                 matrix.M22 * scale + matrix.M24 * translate.Y,
                 matrix.M23,
                 matrix.M24,
-
+            
                 // Third row
                 matrix.M31,
                 matrix.M32,
                 matrix.M33,
                 matrix.M34,
-
+            
                 // Fourth row
                 matrix.M41 * scale + matrix.M44 * translate.X,
                 matrix.M42 * scale + matrix.M44 * translate.Y,
-                matrix.M43,
-                matrix.M44);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Matrix4x4 Transform(Matrix4x4 matrix, float translateX, float translateY, float scale)
-        {
-            return new Matrix4x4(
-                // First row
-                matrix.M11 * scale + matrix.M14 * translateX,
-                matrix.M12 * scale + matrix.M14 * translateY,
-                matrix.M13,
-                matrix.M14,
-
-                // Second row
-                matrix.M21 * scale + matrix.M24 * translateX,
-                matrix.M22 * scale + matrix.M24 * translateY,
-                matrix.M23,
-                matrix.M24,
-
-                // Third row
-                matrix.M31,
-                matrix.M32,
-                matrix.M33,
-                matrix.M34,
-
-                // Fourth row
-                matrix.M41 * scale + matrix.M44 * translateX,
-                matrix.M42 * scale + matrix.M44 * translateY,
                 matrix.M43,
                 matrix.M44);
         }
@@ -375,22 +399,51 @@ namespace FanKit.Transformer.Mathematics
                 matrix.M12 * scales.Y + matrix.M14 * translate.Y,
                 matrix.M13,
                 matrix.M14,
-                
+            
                 // Second row
                 matrix.M21 * scales.X + matrix.M24 * translate.X,
                 matrix.M22 * scales.Y + matrix.M24 * translate.Y,
                 matrix.M23,
                 matrix.M24,
-                
+            
                 // Third row
                 matrix.M31,
                 matrix.M32,
                 matrix.M33,
                 matrix.M34,
-                
+            
                 // Fourth row
                 matrix.M41 * scales.X + matrix.M44 * translate.X,
                 matrix.M42 * scales.Y + matrix.M44 * translate.Y,
+                matrix.M43,
+                matrix.M44);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Matrix4x4 Transform(Matrix4x4 matrix, float translateX, float translateY, float scale)
+        {
+            return new Matrix4x4(
+                // First row
+                matrix.M11 * scale + matrix.M14 * translateX,
+                matrix.M12 * scale + matrix.M14 * translateY,
+                matrix.M13,
+                matrix.M14,
+            
+                // Second row
+                matrix.M21 * scale + matrix.M24 * translateX,
+                matrix.M22 * scale + matrix.M24 * translateY,
+                matrix.M23,
+                matrix.M24,
+            
+                // Third row
+                matrix.M31,
+                matrix.M32,
+                matrix.M33,
+                matrix.M34,
+            
+                // Fourth row
+                matrix.M41 * scale + matrix.M44 * translateX,
+                matrix.M42 * scale + matrix.M44 * translateY,
                 matrix.M43,
                 matrix.M44);
         }
@@ -404,19 +457,19 @@ namespace FanKit.Transformer.Mathematics
                 matrix.M12 * scales.Y + matrix.M14 * translateY,
                 matrix.M13,
                 matrix.M14,
-          
+            
                 // Second row
                 matrix.M21 * scales.X + matrix.M24 * translateX,
                 matrix.M22 * scales.Y + matrix.M24 * translateY,
                 matrix.M23,
                 matrix.M24,
-          
+            
                 // Third row
                 matrix.M31,
                 matrix.M32,
                 matrix.M33,
                 matrix.M34,
-          
+            
                 // Fourth row
                 matrix.M41 * scales.X + matrix.M44 * translateX,
                 matrix.M42 * scales.Y + matrix.M44 * translateY,
