@@ -5,6 +5,8 @@ namespace FanKit.Transformer.Mathematics
 {
     partial class Math
     {
+        // -------------------- 1x2_3x3 -------------------- //
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2 TransformNormal(Vector2 position, Matrix4x4 matrix)
         {
@@ -51,6 +53,8 @@ namespace FanKit.Transformer.Mathematics
             return new Vector2(tx / tz, ty / tz);
         }
 
+        // -------------------- 1x3_3x3 -------------------- //
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector3 Transform(Vector3 position, Matrix4x4 matrix)
         {
@@ -61,6 +65,19 @@ namespace FanKit.Transformer.Mathematics
                 Z = matrix.M14 * position.X + matrix.M24 * position.Y + matrix.M44 * position.Z,
             };
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3 Transform(float xPosition, float yPosition, float zPosition, Matrix4x4 matrix)
+        {
+            return new Vector3
+            {
+                X = matrix.M11 * xPosition + matrix.M21 * yPosition + matrix.M41 * zPosition,
+                Y = matrix.M12 * xPosition + matrix.M22 * yPosition + matrix.M42 * zPosition,
+                Z = matrix.M14 * xPosition + matrix.M24 * yPosition + matrix.M44 * zPosition,
+            };
+        }
+
+        // -------------------- 3x2_3x3 -------------------- //
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Matrix3x2 Transform(Matrix3x2 value1, Matrix4x4 value2)

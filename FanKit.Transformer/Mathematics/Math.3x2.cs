@@ -5,6 +5,8 @@ namespace FanKit.Transformer.Mathematics
 {
     partial class Math
     {
+        // -------------------- 1x2_3x2 -------------------- //
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2 Transform(Vector2 position, Matrix3x2 matrix)
         {
@@ -24,6 +26,8 @@ namespace FanKit.Transformer.Mathematics
                 Y = matrix.M12 * xPosition + matrix.M22 * yPosition + matrix.M32,
             };
         }
+
+        // -------------------- 2x2_3x2 -------------------- //
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         //public static Matrix2x2 Transform(Matrix2x2 value1, Matrix3x2 value2) => value1 * value2;
