@@ -77,22 +77,6 @@ namespace FanKit.Transformer.UI
             };
         }
 
-        public Cube Transform(Cube cube)
-        {
-            return new Cube
-            {
-                BackLeftTop = Vector3.Transform(cube.BackLeftTop, this.M),
-                BackRightTop = Vector3.Transform(cube.BackRightTop, this.M),
-                BackLeftBottom = Vector3.Transform(cube.BackLeftBottom, this.M),
-                BackRightBottom = Vector3.Transform(cube.BackRightBottom, this.M),
-
-                FrontLeftTop = Vector3.Transform(cube.FrontLeftTop, this.M),
-                FrontRightTop = Vector3.Transform(cube.FrontRightTop, this.M),
-                FrontLeftBottom = Vector3.Transform(cube.FrontLeftBottom, this.M),
-                FrontRightBottom = Vector3.Transform(cube.FrontRightBottom, this.M),
-            };
-        }
-
         public static Vector2 Scroll(float scale, float horizontalOffset, float verticalOffset)
         {
             return new Vector2

@@ -19,79 +19,45 @@ namespace FanKit.Transformer.TestApp
 {
     public class PlaneItem
     {
+        public readonly Plane Raw;
+
+        public Plane Map;
+        public Vector3 MapCenter;
+
+        public Plane Actual;
+        public Vector3 ActualCenter;
+
+        public Quadrilateral ActualBox;
+        public Matrix4x4 ActualMatrix;
+
         public SizeMatrix SourceNormalize;
         public CanvasBitmap Bitmap;
 
-        public Quadrilateral ActualBox;
-        public Vector3 ActualCenter;
-        public Matrix4x4 ActualMatrix;
-    }
-
-    public class PlaneObject
-    {
-        public Plane Plane;
-        public Vector3 Center;
-
-        public Plane ActualPlane;
-        public Vector3 ActualCenter;
-
-        public readonly PlaneItem Core = new PlaneItem();
-
-        public PlaneObject(Plane plane)
-        {
-            this.Init(plane);
-        }
-
-        public void Init(Plane plane)
-        {
-            this.Plane = plane;
-            this.Center = plane.Center();
-        }
-
-        public void UpdateCamera(Camera camera, Vector2 translation)
-        {
-            this.ActualPlane = camera.Transform(this.Plane);
-            this.ActualCenter = camera.Transform(this.Center);
-
-            this.Core.ActualBox = this.ActualPlane.Rasterize(translation);
-            this.Core.ActualMatrix = this.Core.SourceNormalize.Persp(this.Core.ActualBox);
-        }
-    }
-
-    public class CubeObject
-    {
-        public readonly Cube RawCube;
-
-        public Cube MapCube;
-        public Vector3 MapCenter;
-
-        public Cube ActualCube;
-        public Vector3 ActualCenter;
-
         public Vector3 Translation;
+        public bool IsPlayer;
+        public int CubeIndex;
+        public int PlaneIndex;
 
-        public readonly PlaneItem Back = new PlaneItem();
-        public readonly PlaneItem Front = new PlaneItem();
-
-        public readonly PlaneItem Left = new PlaneItem();
-        public readonly PlaneItem Right = new PlaneItem();
-
-        public readonly PlaneItem Top = new PlaneItem();
-        public readonly PlaneItem Bottom = new PlaneItem();
-
-        public bool IsPlayer { get; set; }
-
-        public CubeObject(Vector3 translation, Cube cube)
+        public PlaneItem(Plane plane)
         {
-            this.RawCube = cube;
-            this.Translation = translation;
-            this.Init();
+            this.Raw = plane;
+            this.Map = this.Raw;
+            this.MapCenter = this.Map.Center();
         }
 
         public void Init()
         {
-            this.MapCube = this.RawCube.Add(this.Translation);
-            this.MapCenter = this.MapCube.Center();
+            this.Map = this.Raw.Add(this.Translation);
+            this.MapCenter = this.Map.Center();
+        }
+
+        public void UpdateCamera(Camera camera, Vector2 translation)
+        {
+            this.Actual = camera.Transform(this.Map);
+            this.ActualCenter = camera.Transform(this.MapCenter);
+
+            this.ActualBox = this.Actual.Rasterize(translation);
+            this.ActualMatrix = this.SourceNormalize.Persp(this.ActualBox);
         }
 
         public void GoFront(float step) { this.Translation.Z += step; this.Init(); }
@@ -102,39 +68,6 @@ namespace FanKit.Transformer.TestApp
 
         public void GoTop(float step) { this.Translation.Y -= step; this.Init(); }
         public void GoBottom(float step) { this.Translation.Y += step; this.Init(); }
-
-        public void UpdateCamera(Camera camera, Vector2 translation)
-        {
-            this.ActualCenter = camera.Transform(this.MapCenter);
-            this.ActualCube = camera.Transform(this.MapCube);
-
-            this.Back.ActualCenter = this.ActualCube.CenterOfBack();
-            this.Front.ActualCenter = this.ActualCube.CenterOfFront();
-
-            this.Left.ActualCenter = this.ActualCube.CenterOfLeft();
-            this.Right.ActualCenter = this.ActualCube.CenterOfRight();
-
-            this.Top.ActualCenter = this.ActualCube.CenterOfTop();
-            this.Bottom.ActualCenter = this.ActualCube.CenterOfBottom();
-
-            this.Back.ActualBox = this.ActualCube.RasterizeBack(translation);
-            this.Front.ActualBox = this.ActualCube.RasterizeFront(translation);
-
-            this.Left.ActualBox = this.ActualCube.RasterizeLeft(translation);
-            this.Right.ActualBox = this.ActualCube.RasterizeRight(translation);
-
-            this.Top.ActualBox = this.ActualCube.RasterizeTop(translation);
-            this.Bottom.ActualBox = this.ActualCube.RasterizeBottom(translation);
-
-            this.Back.ActualMatrix = this.Back.SourceNormalize.Persp(this.Back.ActualBox);
-            this.Front.ActualMatrix = this.Front.SourceNormalize.Persp(this.Front.ActualBox);
-
-            this.Left.ActualMatrix = this.Left.SourceNormalize.Persp(this.Left.ActualBox);
-            this.Right.ActualMatrix = this.Right.SourceNormalize.Persp(this.Right.ActualBox);
-
-            this.Top.ActualMatrix = this.Top.SourceNormalize.Persp(this.Top.ActualBox);
-            this.Bottom.ActualMatrix = this.Bottom.SourceNormalize.Persp(this.Bottom.ActualBox);
-        }
     }
 
     public sealed partial class CubePage : Page
@@ -168,9 +101,9 @@ namespace FanKit.Transformer.TestApp
 
         readonly CanvasOperator1 CanvasOperator;
         readonly List<PlaneItem> ZBuffer = new List<PlaneItem>();
-        readonly PlaneObject[] Panes = new PlaneObject[]
+        readonly PlaneItem[] Panes = new PlaneItem[]
         {
-            new PlaneObject(new Plane
+            new PlaneItem(new Plane
             {
                 LeftTop = new Vector3(-PaneRequestedSize, 0f, -PaneRequestedSize),
                 RightTop = new Vector3(PaneRequestedSize, 0f, -PaneRequestedSize),
@@ -178,48 +111,51 @@ namespace FanKit.Transformer.TestApp
                 LeftBottom = new Vector3(-PaneRequestedSize, 0f, PaneRequestedSize),
             }),
         };
-        readonly CubeObject[] Cubes = new CubeObject[]
+        readonly PlaneItem[] Cubes = ToCubes().ToArray();
+        static IEnumerable<PlaneItem> ToCubes()
         {
-            new CubeObject(Vector3.Zero, new Cube
-            {
-                BackLeftTop = new Vector3(X1 - S, Y - S, Z1 - S),
-                BackRightTop = new Vector3(X1 + S, Y - S, Z1 - S),
-                BackRightBottom = new Vector3(X1 + S, Y + S, Z1 - S),
-                BackLeftBottom = new Vector3(X1 - S, Y + S, Z1 - S),
+            foreach (PlaneItem item in ToCube(true, 0,
+                new Vector3(X1 - S, Y - S, Z1 - S),
+                new Vector3(X1 + S, Y - S, Z1 - S),
+                new Vector3(X1 + S, Y + S, Z1 - S),
+                new Vector3(X1 - S, Y + S, Z1 - S),
 
-                FrontLeftTop = new Vector3(X1 - S, Y - S, Z1 + S),
-                FrontRightTop = new Vector3(X1 + S, Y - S, Z1 + S),
-                FrontRightBottom = new Vector3(X1 + S, Y + S, Z1 + S),
-                FrontLeftBottom = new Vector3(X1 - S, Y + S, Z1 + S),
-            })
+                new Vector3(X1 - S, Y - S, Z1 + S),
+                new Vector3(X1 + S, Y - S, Z1 + S),
+                new Vector3(X1 + S, Y + S, Z1 + S),
+                new Vector3(X1 - S, Y + S, Z1 + S)))
             {
-                IsPlayer = true,
-            },
-            new CubeObject(Vector3.Zero, new Cube
-            {
-                BackLeftTop = new Vector3(X2 - S,  Y - S, Z2 - S),
-                BackRightTop = new Vector3(X2 + S, Y - S, Z2 - S),
-                BackRightBottom = new Vector3(X2 + S, Y + S, Z2 - S),
-                BackLeftBottom = new Vector3(X2 - S, Y + S, Z2 - S),
+                yield return item;
+            }
 
-                FrontLeftTop = new Vector3(X2 - S,  Y - S, Z2 + S),
-                FrontRightTop = new Vector3(X2 + S, Y - S, Z2 + S),
-                FrontRightBottom = new Vector3(X2 + S, Y + S, Z2 + S),
-                FrontLeftBottom = new Vector3(X2 - S, Y + S, Z2 + S),
-            }),
-            new CubeObject(Vector3.Zero, new Cube
-            {
-                BackLeftTop = new Vector3(X3 - S,  Y - S, Z3 - S),
-                BackRightTop = new Vector3(X3 + S, Y - S, Z3 - S),
-                BackRightBottom = new Vector3(X3 + S, Y + S, Z3 - S),
-                BackLeftBottom = new Vector3(X3 - S, Y + S, Z3 - S),
+            foreach (PlaneItem item in ToCube(false, 1,
+                new Vector3(X2 - S, Y - S, Z2 - S),
+                new Vector3(X2 + S, Y - S, Z2 - S),
+                new Vector3(X2 + S, Y + S, Z2 - S),
+                new Vector3(X2 - S, Y + S, Z2 - S),
 
-                FrontLeftTop = new Vector3(X3 - S,  Y - S, Z3 + S),
-                FrontRightTop = new Vector3(X3 + S, Y - S, Z3 + S),
-                FrontRightBottom = new Vector3(X3 + S, Y + S, Z3 + S),
-                FrontLeftBottom = new Vector3(X3 - S, Y + S, Z3 + S),
-            }),
-        };
+                new Vector3(X2 - S, Y - S, Z2 + S),
+                new Vector3(X2 + S, Y - S, Z2 + S),
+                new Vector3(X2 + S, Y + S, Z2 + S),
+                new Vector3(X2 - S, Y + S, Z2 + S)))
+            {
+                yield return item;
+            }
+
+            foreach (PlaneItem item in ToCube(false, 2,
+                new Vector3(X3 - S, Y - S, Z3 - S),
+                new Vector3(X3 + S, Y - S, Z3 - S),
+                new Vector3(X3 + S, Y + S, Z3 - S),
+                new Vector3(X3 - S, Y + S, Z3 - S),
+
+                new Vector3(X3 - S, Y - S, Z3 + S),
+                new Vector3(X3 + S, Y - S, Z3 + S),
+                new Vector3(X3 + S, Y + S, Z3 + S),
+                new Vector3(X3 - S, Y + S, Z3 + S)))
+            {
+                yield return item;
+            }
+        }
 
         public CubePage()
         {
@@ -236,7 +172,7 @@ namespace FanKit.Transformer.TestApp
             {
                 ICanvasResourceCreator resourceCreator = s;
 
-                foreach (PlaneObject item in this.Panes)
+                foreach (PlaneItem item in this.Panes)
                 {
                     CanvasRenderTarget renderTarget = new CanvasRenderTarget(s, PaneRequestedSize, PaneRequestedSize, 96f);
                     using (CanvasDrawingSession ds = renderTarget.CreateDrawingSession())
@@ -256,8 +192,8 @@ namespace FanKit.Transformer.TestApp
 
                     SizeMatrix norm = new SizeMatrix(PaneRequestedSize, PaneRequestedSize);
 
-                    item.Core.SourceNormalize = norm;
-                    item.Core.Bitmap = renderTarget;
+                    item.SourceNormalize = norm;
+                    item.Bitmap = renderTarget;
                 }
 
                 using (CanvasTextFormat textFormat = new CanvasTextFormat
@@ -272,25 +208,23 @@ namespace FanKit.Transformer.TestApp
 
                     for (int k = 0; k < this.Cubes.Length; k++)
                     {
-                        CubeObject item = this.Cubes[k];
+                        PlaneItem item = this.Cubes[k];
 
-                        item.Back.SourceNormalize = norm;
-                        item.Front.SourceNormalize = norm;
+                        item.SourceNormalize = norm;
 
-                        item.Left.SourceNormalize = norm;
-                        item.Right.SourceNormalize = norm;
+                        switch (item.PlaneIndex)
+                        {
+                            case 0: item.Bitmap = CreateTexture(resourceCreator, "Back", textFormat, Black); break;
+                            case 1: item.Bitmap = CreateTexture(resourceCreator, "Front", textFormat, Black); break;
 
-                        item.Top.SourceNormalize = norm;
-                        item.Bottom.SourceNormalize = norm;
+                            case 2: item.Bitmap = CreateTexture(resourceCreator, "Left", textFormat, Gray); break;
+                            case 3: item.Bitmap = CreateTexture(resourceCreator, "Right", textFormat, Gray); break;
 
-                        item.Back.Bitmap = CreateTexture(resourceCreator, $"Back", textFormat, Black);
-                        item.Front.Bitmap = CreateTexture(resourceCreator, $"Front", textFormat, Black);
+                            case 4: item.Bitmap = CreateTexture(resourceCreator, "Top", textFormat, White); break;
+                            case 5: item.Bitmap = CreateTexture(resourceCreator, "Bottom", textFormat, White); break;
 
-                        item.Left.Bitmap = CreateTexture(resourceCreator, $"Left", textFormat, Gray);
-                        item.Right.Bitmap = CreateTexture(resourceCreator, $"Right", textFormat, Gray);
-
-                        item.Top.Bitmap = CreateTexture(resourceCreator, $"Top", textFormat, White);
-                        item.Bottom.Bitmap = CreateTexture(resourceCreator, $"Bottom", textFormat, White);
+                            default: break;
+                        }
                     }
                 }
 
@@ -301,32 +235,25 @@ namespace FanKit.Transformer.TestApp
             {
                 CanvasDrawingSession drawingSession = e.DrawingSession;
 
-                foreach (PlaneObject item in this.Panes)
+                foreach (PlaneItem item in this.Panes)
                 {
                     drawingSession.DrawImage(new Transform3DEffect
                     {
-                        TransformMatrix = item.Core.ActualMatrix,
-                        Source = item.Core.Bitmap
+                        TransformMatrix = item.ActualMatrix,
+                        Source = item.Bitmap
                     });
                 }
 
-                foreach (CubeObject obj in this.Cubes)
+                foreach (PlaneItem item in this.Cubes)
                 {
-                    if (obj.ActualCenter.Z > 600f)
+                    if (item.IsPlayer)
                     {
-                        continue;
-                    }
+                        if (item.ActualCenter.Z > 600f)
+                        {
+                            continue;
+                        }
 
-                    if (obj.IsPlayer)
-                    {
-                        DrawBounds(drawingSession, obj.Back.ActualBox);
-                        DrawBounds(drawingSession, obj.Front.ActualBox);
-
-                        DrawBounds(drawingSession, obj.Left.ActualBox);
-                        DrawBounds(drawingSession, obj.Right.ActualBox);
-
-                        DrawBounds(drawingSession, obj.Top.ActualBox);
-                        DrawBounds(drawingSession, obj.Bottom.ActualBox);
+                        DrawBounds(drawingSession, item.ActualBox);
                     }
                 }
 
@@ -390,26 +317,20 @@ namespace FanKit.Transformer.TestApp
                 {
                     if (System.Math.Abs(this.StartingPoint.Y - this.Point.Y) < 4d)
                     {
-                        bool hasChanged = false;
+                        int cubeIndex = -1;
 
-                        foreach (CubeObject item in this.Cubes)
+                        foreach (PlaneItem item in this.Cubes)
                         {
-                            if (hasChanged == false
-                                && item.ActualCenter.Z <= 600f
-                                && (item.Back.ActualBox.ContainsPoint(this.Point)
-                                || item.Front.ActualBox.ContainsPoint(this.Point)
-                                || item.Left.ActualBox.ContainsPoint(this.Point)
-                                || item.Right.ActualBox.ContainsPoint(this.Point)
-                                || item.Top.ActualBox.ContainsPoint(this.Point)
-                                || item.Bottom.ActualBox.ContainsPoint(this.Point)))
+                            if (item.ActualCenter.Z <= 600f && item.ActualBox.ContainsPoint(this.Point))
                             {
-                                hasChanged = true;
-                                item.IsPlayer = true;
+                                cubeIndex = item.CubeIndex;
+                                break;
                             }
-                            else
-                            {
-                                item.IsPlayer = false;
-                            }
+                        }
+
+                        foreach (PlaneItem item in this.Cubes)
+                        {
+                            item.IsPlayer = item.CubeIndex == cubeIndex;
                         }
 
                         this.CanvasControl.Invalidate();
@@ -419,59 +340,59 @@ namespace FanKit.Transformer.TestApp
 
             this.LeftButton.Click += delegate
             {
-                foreach (CubeObject item in this.Cubes)
+                foreach (PlaneItem item in this.Cubes)
                 {
                     if (item.IsPlayer)
                     {
                         item.GoLeft(16f);
                         item.UpdateCamera(this.Camera, this.SceneCenter);
-                        this.UpdateZBuffer();
-                        this.CanvasControl.Invalidate();
-                        break;
                     }
                 }
+
+                this.UpdateZBuffer();
+                this.CanvasControl.Invalidate();
             };
             this.BackButton.Click += delegate
             {
-                foreach (CubeObject item in this.Cubes)
+                foreach (PlaneItem item in this.Cubes)
                 {
                     if (item.IsPlayer)
                     {
                         item.GoBack(16f);
                         item.UpdateCamera(this.Camera, this.SceneCenter);
-                        this.UpdateZBuffer();
-                        this.CanvasControl.Invalidate();
-                        break;
                     }
                 }
+
+                this.UpdateZBuffer();
+                this.CanvasControl.Invalidate();
             };
             this.RightButton.Click += delegate
             {
-                foreach (CubeObject item in this.Cubes)
+                foreach (PlaneItem item in this.Cubes)
                 {
                     if (item.IsPlayer)
                     {
                         item.GoRight(16f);
                         item.UpdateCamera(this.Camera, this.SceneCenter);
-                        this.UpdateZBuffer();
-                        this.CanvasControl.Invalidate();
-                        break;
                     }
                 }
+
+                this.UpdateZBuffer();
+                this.CanvasControl.Invalidate();
             };
             this.FrontButton.Click += delegate
             {
-                foreach (CubeObject item in this.Cubes)
+                foreach (PlaneItem item in this.Cubes)
                 {
                     if (item.IsPlayer)
                     {
                         item.GoFront(16f);
                         item.UpdateCamera(this.Camera, this.SceneCenter);
-                        this.UpdateZBuffer();
-                        this.CanvasControl.Invalidate();
-                        break;
                     }
                 }
+
+                this.UpdateZBuffer();
+                this.CanvasControl.Invalidate();
             };
 
             this.XMinusButton.Click += delegate
@@ -555,12 +476,12 @@ namespace FanKit.Transformer.TestApp
 
         private void UpdateCamera()
         {
-            foreach (PlaneObject item in this.Panes)
+            foreach (PlaneItem item in this.Panes)
             {
                 item.UpdateCamera(this.Camera, this.SceneCenter);
             }
 
-            foreach (CubeObject item in this.Cubes)
+            foreach (PlaneItem item in this.Cubes)
             {
                 item.UpdateCamera(this.Camera, this.SceneCenter);
             }
@@ -569,25 +490,102 @@ namespace FanKit.Transformer.TestApp
         private void UpdateZBuffer()
         {
             this.ZBuffer.Clear();
-            foreach (PlaneItem item in this.GetItems().OrderBy(OrderBy))
+            foreach (PlaneItem item in this.Cubes.OrderBy(OrderBy))
             {
                 this.ZBuffer.Add(item);
             }
         }
 
-        private IEnumerable<PlaneItem> GetItems()
+        static IEnumerable<PlaneItem> ToCube(
+            bool isPlayer,
+            int index,
+            Vector3 backLeftTop,
+            Vector3 backRightTop,
+            Vector3 backLeftBottom,
+            Vector3 backRightBottom,
+
+            Vector3 frontLeftTop,
+            Vector3 frontRightTop,
+            Vector3 frontLeftBottom,
+            Vector3 frontRightBottom)
         {
-            foreach (CubeObject obj in this.Cubes)
+            yield return new PlaneItem(new Plane
             {
-                yield return obj.Back;
-                yield return obj.Front;
+                LeftTop = backRightTop,
+                RightTop = backLeftTop,
+                RightBottom = backRightBottom,
+                LeftBottom = backLeftBottom,
+            })
+            {
+                IsPlayer = isPlayer,
+                CubeIndex = index,
+                PlaneIndex = 0,
+            };
 
-                yield return obj.Left;
-                yield return obj.Right;
+            yield return new PlaneItem(new Plane
+            {
+                LeftTop = frontLeftTop,
+                RightTop = frontRightTop,
+                RightBottom = frontLeftBottom,
+                LeftBottom = frontRightBottom,
+            })
+            {
+                IsPlayer = isPlayer,
+                CubeIndex = index,
+                PlaneIndex = 1,
+            };
 
-                yield return obj.Top;
-                yield return obj.Bottom;
-            }
+            yield return new PlaneItem(new Plane
+            {
+                LeftTop = backLeftTop,
+                RightTop = frontLeftTop,
+                RightBottom = frontRightBottom,
+                LeftBottom = backRightBottom,
+            })
+            {
+                IsPlayer = isPlayer,
+                CubeIndex = index,
+                PlaneIndex = 2,
+            };
+
+            yield return new PlaneItem(new Plane
+            {
+                LeftTop = frontRightTop,
+                RightTop = backRightTop,
+                RightBottom = backLeftBottom,
+                LeftBottom = frontLeftBottom,
+            })
+            {
+                IsPlayer = isPlayer,
+                CubeIndex = index,
+                PlaneIndex = 3,
+            };
+
+            yield return new PlaneItem(new Plane
+            {
+                LeftTop = frontLeftTop,
+                RightTop = backLeftTop,
+                RightBottom = backRightTop,
+                LeftBottom = frontRightTop,
+            })
+            {
+                IsPlayer = isPlayer,
+                CubeIndex = index,
+                PlaneIndex = 4,
+            };
+
+            yield return new PlaneItem(new Plane
+            {
+                LeftTop = backLeftBottom,
+                RightTop = frontLeftBottom,
+                RightBottom = frontRightBottom,
+                LeftBottom = backRightBottom,
+            })
+            {
+                IsPlayer = isPlayer,
+                CubeIndex = index,
+                PlaneIndex = 5,
+            };
         }
     }
 }

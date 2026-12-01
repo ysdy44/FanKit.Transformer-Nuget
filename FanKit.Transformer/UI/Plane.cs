@@ -32,11 +32,24 @@ namespace FanKit.Transformer.UI
         {
             return new Quadrilateral
             {
-                LeftTop = Cube.Rasterize(this.LeftTop, position),
-                RightTop = Cube.Rasterize(this.RightTop, position),
-                RightBottom = Cube.Rasterize(this.RightBottom, position),
-                LeftBottom = Cube.Rasterize(this.LeftBottom, position)
+                LeftTop = Rasterize(this.LeftTop, position),
+                RightTop = Rasterize(this.RightTop, position),
+                RightBottom = Rasterize(this.RightBottom, position),
+                LeftBottom = Rasterize(this.LeftBottom, position)
             };
+        }
+
+        public static Vector2 Rasterize(Vector3 point, Vector2 position)
+        {
+            const float yscale = 1f / 1000;
+
+            float d = -point.Z;
+            float z = 1 / (d * yscale + 1);
+
+            float x = point.X * z + position.X;
+            float y = point.Y * z + position.Y;
+
+            return new Vector2(x, y);
         }
     }
 }
