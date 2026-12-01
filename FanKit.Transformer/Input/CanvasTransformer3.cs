@@ -126,10 +126,12 @@ namespace FanKit.Transformer.Input
         public Node Transform(Node node) => node * p3.mat;
         public Triangle Transform(Triangle triangle) => triangle * p3.mat;
         public Quadrilateral Transform(Quadrilateral quad) => quad * p3.mat;
+        public Matrix2x2 Transform(Matrix2x2 matrix) => Math.Transform(matrix, p3.mat);
+
         public Quadrilateral TransformSize(float width, float height) => new Quadrilateral(width, height, p3.mat);
 
-        public Matrix3x2 TransformTranslation(Vector2 translate) => Math.TransformTranslation(translate, this.p3.mat);
-        public Matrix3x2 TransformTranslation(float translateX, float translateY) => Math.TransformTranslation(translateX, translateY, this.p3.mat);
+        public Matrix2x2 TransformTranslation(Vector2 translate) => Math.TransformTranslation(translate, this.p3.mat);
+        public Matrix2x2 TransformTranslation(float translateX, float translateY) => Math.TransformTranslation(translateX, translateY, this.p3.mat);
 
         public float InverseScale(float value) => value * s.Y;
         public Vector2 InverseScale(Vector2 value) => value * s.Y;
@@ -139,6 +141,8 @@ namespace FanKit.Transformer.Input
         public Node InverseTransform(Node node) => node * p3.inv;
         public Triangle InverseTransform(Triangle triangle) => triangle * p3.inv;
         public Quadrilateral InverseTransform(Quadrilateral quad) => quad * p3.inv;
+        public Matrix2x2 InverseTransform(Matrix2x2 matrix) => Math.Transform(matrix, p3.mat);
+
         public Quadrilateral InverseTransformSize(float width, float height) => new Quadrilateral(width, height, p3.inv);
 
         private void Align(Vector2 pos, float cx, float cy)

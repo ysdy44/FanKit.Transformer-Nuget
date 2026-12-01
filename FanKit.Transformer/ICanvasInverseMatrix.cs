@@ -14,5 +14,6 @@ namespace FanKit.Transformer
         Node InverseTransform(Node node);
         Triangle InverseTransform(Triangle triangle);
         Quadrilateral InverseTransform(Quadrilateral quad);
+        Matrix2x2 InverseTransform(Matrix2x2 matrix);
     }
 }

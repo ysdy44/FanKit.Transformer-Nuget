@@ -14,8 +14,9 @@ namespace FanKit.Transformer
         Node Transform(Node node);
         Triangle Transform(Triangle triangle);
         Quadrilateral Transform(Quadrilateral quad);
+        Matrix2x2 Transform(Matrix2x2 matrix);
 
-        Matrix3x2 TransformTranslation(Vector2 translate);
-        Matrix3x2 TransformTranslation(float translateX, float translateY);
+        Matrix2x2 TransformTranslation(Vector2 translate);
+        Matrix2x2 TransformTranslation(float translateX, float translateY);
     }
 }

@@ -108,6 +108,8 @@ namespace FanKit.Transformer.Input
                     quad.RightBottom.Y + t.Y),
             };
         }
+        public Matrix2x2 Transform(Matrix2x2 matrix) => Mathematics.Math.Translate(matrix, t.X, t.Y);
+
         public Bounds TransformSize(float width, float height)
         {
             return new Bounds
@@ -119,33 +121,29 @@ namespace FanKit.Transformer.Input
             };
         }
 
-        public Matrix3x2 TransformTranslation(Vector2 translate) => new Matrix3x2
+        public Matrix2x2 TransformTranslation(Vector2 translate) => new Matrix2x2
         {
             // First row
-            M11 = 1f,
-            M12 = 0f,
+            ScaleX = 1f,
 
             // Second row
-            M21 = 0f,
-            M22 = 1f,
+            ScaleY = 1f,
 
             // Third row
-            M31 = translate.X + t.X,
-            M32 = translate.Y + t.Y,
+            TranslateX = translate.X + t.X,
+            TranslateY = translate.Y + t.Y,
         };
-        public Matrix3x2 TransformTranslation(float translateX, float translateY) => new Matrix3x2
+        public Matrix2x2 TransformTranslation(float translateX, float translateY) => new Matrix2x2
         {
             // First row
-            M11 = 1f,
-            M12 = 0f,
+            ScaleX = 1f,
 
             // Second row
-            M21 = 0f,
-            M22 = 1f,
+            ScaleY = 1f,
 
             // Third row
-            M31 = translateX + t.X,
-            M32 = translateY + t.Y,
+            TranslateX = translateX + t.X,
+            TranslateY = translateY + t.Y,
         };
 
         public float InverseScale(float value)
@@ -220,6 +218,8 @@ namespace FanKit.Transformer.Input
                     quad.RightBottom.Y + t.W),
             };
         }
+        public Matrix2x2 InverseTransform(Matrix2x2 matrix) => Mathematics.Math.Translate(matrix, t.Z, t.W);
+
         public Bounds InverseTransformSize(float width, float height)
         {
             return new Bounds

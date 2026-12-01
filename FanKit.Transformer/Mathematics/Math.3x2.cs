@@ -27,64 +27,61 @@ namespace FanKit.Transformer.Mathematics
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         //public static Matrix2x2 Transform(Matrix2x2 value1, Matrix3x2 value2) => value1 * value2;
-        public static Matrix3x2 Transform(Matrix2x2 value1, Matrix3x2 value2)
+        public static Matrix2x2 Transform(Matrix2x2 value1, Matrix3x2 value2)
         {
-            return new Matrix3x2
+            return new Matrix2x2
             {
                 // First row
-                M11 = value1.ScaleX * value2.M11,
-                M12 = value1.ScaleX * value2.M12,
+                ScaleX = value1.ScaleX * value2.M11,
 
                 // Second row
-                M21 = value1.ScaleY * value2.M21,
-                M22 = value1.ScaleY * value2.M22,
+                ScaleY = value1.ScaleY * value2.M22,
 
                 // Third row
-                M31 = value1.TranslateX * value2.M11 + value1.TranslateY * value2.M21 + value2.M31,
-                M32 = value1.TranslateX * value2.M12 + value1.TranslateY * value2.M22 + value2.M32,
+                TranslateX = value1.TranslateX * value2.M11 + value1.TranslateY * value2.M21 + value2.M31,
+                TranslateY = value1.TranslateX * value2.M12 + value1.TranslateY * value2.M22 + value2.M32,
             };
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Matrix3x2 Transform(Matrix3x2 value1, Matrix3x2 value2) => value1 * value2;
+        public static Matrix3x2 Transform(Matrix3x2 value1, Matrix3x2 value2)
+        {
+            return value1 * value2;
+        }
 
         // -------------------- 1x2_3x2 -------------------- //
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Matrix3x2 TransformTranslation(Vector2 translate, Matrix3x2 matrix)
+        public static Matrix2x2 TransformTranslation(Vector2 translate, Matrix3x2 matrix)
         {
-            return new Matrix3x2
+            return new Matrix2x2
             {
                 // First row
-                M11 = matrix.M11,
-                M12 = matrix.M12,
+                ScaleX = matrix.M11,
 
                 // Second row
-                M21 = matrix.M21,
-                M22 = matrix.M22,
+                ScaleY = matrix.M22,
 
                 // Third row
-                M31 = matrix.M11 * translate.X + matrix.M21 * translate.Y + matrix.M31,
-                M32 = matrix.M12 * translate.X + matrix.M22 * translate.Y + matrix.M32,
+                TranslateX = translate.X * matrix.M11 + translate.Y * matrix.M21 + matrix.M31,
+                TranslateY = translate.X * matrix.M12 + translate.Y * matrix.M22 + matrix.M32,
             };
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Matrix3x2 TransformTranslation(float translateX, float translateY, Matrix3x2 matrix)
+        public static Matrix2x2 TransformTranslation(float translateX, float translateY, Matrix3x2 matrix)
         {
-            return new Matrix3x2
+            return new Matrix2x2
             {
                 // First row
-                M11 = matrix.M11,
-                M12 = matrix.M12,
+                ScaleX = matrix.M11,
 
                 // Second row
-                M21 = matrix.M21,
-                M22 = matrix.M22,
+                ScaleY = matrix.M22,
 
                 // Third row
-                M31 = matrix.M11 * translateX + matrix.M21 * translateY + matrix.M31,
-                M32 = matrix.M12 * translateX + matrix.M22 * translateY + matrix.M32,
+                TranslateX = translateX * matrix.M11 + translateY * matrix.M21 + matrix.M31,
+                TranslateY = translateX * matrix.M12 + translateY * matrix.M22 + matrix.M32,
             };
         }
 

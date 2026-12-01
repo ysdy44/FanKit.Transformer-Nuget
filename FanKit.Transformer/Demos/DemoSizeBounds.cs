@@ -43,7 +43,7 @@ namespace FanKit.Transformer.Demos
 
         public void UpdateCanvas(ICanvasMatrix canvasMatrix)
         {
-            this.ActualMatrix = Math.Transform(this.HomographyMatrix, canvasMatrix.Matrix);
+            this.ActualMatrix = canvasMatrix.Transform(this.HomographyMatrix).ToMatrix3x2();
 
             this.ActualBox = new Box1(this.Destination, canvasMatrix);
         }

@@ -140,6 +140,8 @@ namespace FanKit.Transformer.Input
                     quad.RightBottom.Y * s.X + t.Y),
             };
         }
+        public Matrix2x2 Transform(Matrix2x2 matrix) => Math.Transform(matrix, t.X, t.Y, s.X);
+
         public Bounds TransformSize(float width, float height)
         {
             return new Bounds
@@ -151,33 +153,29 @@ namespace FanKit.Transformer.Input
             };
         }
 
-        public Matrix3x2 TransformTranslation(Vector2 translate) => new Matrix3x2
+        public Matrix2x2 TransformTranslation(Vector2 translate) => new Matrix2x2
         {
             // First row
-            M11 = s.X,
-            M12 = 0f,
+            ScaleX = s.X,
 
             // Second row
-            M21 = 0f,
-            M22 = s.Y,
+            ScaleY = s.Y,
 
             // Third row
-            M31 = s.X * translate.X + t.X,
-            M32 = s.Y * translate.Y + t.Y,
+            TranslateX = s.X * translate.X + t.X,
+            TranslateY = s.Y * translate.Y + t.Y,
         };
-        public Matrix3x2 TransformTranslation(float translateX, float translateY) => new Matrix3x2
+        public Matrix2x2 TransformTranslation(float translateX, float translateY) => new Matrix2x2
         {
             // First row
-            M11 = s.X,
-            M12 = 0f,
+            ScaleX = s.X,
 
             // Second row
-            M21 = 0f,
-            M22 = s.Y,
+            ScaleY = s.Y,
 
             // Third row
-            M31 = s.X * translateX + t.X,
-            M32 = s.Y * translateY + t.Y,
+            TranslateX = s.X * translateX + t.X,
+            TranslateY = s.Y * translateY + t.Y,
         };
 
         public float InverseScale(float value)
@@ -252,6 +250,8 @@ namespace FanKit.Transformer.Input
                     (quad.RightBottom.Y + t.W) * s.Y),
             };
         }
+        public Matrix2x2 InverseTransform(Matrix2x2 matrix) => Math.Transform(matrix, t.Z * s.Y, t.W * s.Y, s.Y);
+
         public Bounds InverseTransformSize(float width, float height)
         {
             return new Bounds
